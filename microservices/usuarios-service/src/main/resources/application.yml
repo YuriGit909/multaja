@@ -1,0 +1,26 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: usuarios-service # nome usado no Eureka e no lb:// do Gateway
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/usuarios}
+    username: ${SPRING_DATASOURCE_USERNAME:multaja}
+    password: ${SPRING_DATASOURCE_PASSWORD:multaja}
+  jpa:
+    hibernate:
+      ddl-auto: update # cria/atualiza as tabelas a partir das entidades
+    open-in-view: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+
+multaja:
+  jwt:
+    secret: ${JWT_SECRET:troque-esta-chave-secreta-com-pelo-menos-32-caracteres}
+    expiracao-minutos: 120

@@ -1,0 +1,4 @@
+// Módulo :api — contratos compartilhados (enums, DTOs, nomes de headers)
+plugins {
+    id 'java-library'
+}

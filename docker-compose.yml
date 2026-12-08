@@ -1,0 +1,100 @@
+x-jwt: &jwt
+  JWT_SECRET: ${JWT_SECRET:-troque-esta-chave-secreta-com-pelo-menos-32-caracteres}
+
+x-eureka: &eureka
+  EUREKA_URL: http://eureka-server:8761/eureka
+
+services:
+
+  # Infraestrutura
+  eureka-server:
+    build: ./spring-cloud/eureka-server
+    ports:
+      - "8761:8761"
+
+  gateway:
+    build: ./spring-cloud/gateway
+    ports:
+      - "8080:8080"
+    environment:
+      <<: [*eureka, *jwt]
+    depends_on:
+      - eureka-server
+
+  # usuarios-service
+  usuarios-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: usuarios
+      POSTGRES_USER: multaja
+      POSTGRES_PASSWORD: multaja
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U multaja -d usuarios"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  usuarios-service:
+    build: ./microservices/usuarios-service
+    environment:
+      <<: [*eureka, *jwt]
+      SPRING_DATASOURCE_URL: jdbc:postgresql://usuarios-db:5432/usuarios
+      SPRING_DATASOURCE_USERNAME: multaja
+      SPRING_DATASOURCE_PASSWORD: multaja
+    depends_on:
+      usuarios-db:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+  # notificacao-service
+  notificacao-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: notificacoes
+      POSTGRES_USER: multaja
+      POSTGRES_PASSWORD: multaja
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U multaja -d notificacoes"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  notificacao-service:
+    build: ./microservices/notificacao-service
+    environment:
+      <<: *eureka
+      SPRING_DATASOURCE_URL: jdbc:postgresql://notificacao-db:5432/notificacoes
+      SPRING_DATASOURCE_USERNAME: multaja
+      SPRING_DATASOURCE_PASSWORD: multaja
+    depends_on:
+      notificacao-db:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+  # contestacao-service
+  contestacao-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: contestacoes
+      POSTGRES_USER: multaja
+      POSTGRES_PASSWORD: multaja
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U multaja -d contestacoes"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  contestacao-service:
+    build: ./microservices/contestacao-service
+    environment:
+      <<: *eureka
+      SPRING_DATASOURCE_URL: jdbc:postgresql://contestacao-db:5432/contestacoes
+      SPRING_DATASOURCE_USERNAME: multaja
+      SPRING_DATASOURCE_PASSWORD: multaja
+    depends_on:
+      contestacao-db:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started

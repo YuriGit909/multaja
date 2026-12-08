@@ -1,0 +1,131 @@
+{
+  "info": {
+    "name": "MultaJá",
+    "description": "Testes da infraestrutura (Pessoa 1). Rode na ordem: os logins salvam os tokens nas variáveis da coleção.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "tokenAdmin", "value": "" },
+    { "key": "tokenMaria", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Login admin (200)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "pm.collectionVariables.set('tokenAdmin', pm.response.json().token);"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@multaja.com\",\n  \"senha\": \"admin123\"\n}" },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "2. Login proprietária Maria (200)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "pm.collectionVariables.set('tokenMaria', pm.response.json().token);"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"maria@multaja.com\",\n  \"senha\": \"maria123\"\n}" },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "3. Login com senha errada (401)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('status 401', () => pm.response.to.have.status(401));"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@multaja.com\",\n  \"senha\": \"errada\"\n}" },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "4. Listar unidades como admin (200)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "pm.test('3 unidades do seed', () => pm.expect(pm.response.json().length).to.eql(3));"
+      ] } }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }],
+        "url": "{{baseUrl}}/unidades"
+      }
+    },
+    {
+      "name": "5. Listar unidades como proprietária (403)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('status 403', () => pm.response.to.have.status(403));"
+      ] } }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenMaria}}" }],
+        "url": "{{baseUrl}}/unidades"
+      }
+    },
+    {
+      "name": "6. Sem token (401)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('status 401', () => pm.response.to.have.status(401));"
+      ] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/unidades" }
+    },
+    {
+      "name": "7. Ping notificacao-service como admin (200, mostra os headers)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "pm.test('perfil ADMIN repassado', () => pm.expect(pm.response.json().perfil).to.eql('ADMIN'));"
+      ] } }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }],
+        "url": "{{baseUrl}}/notificacoes/ping"
+      }
+    },
+    {
+      "name": "8. Ping notificacao-service como proprietária (200)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));",
+        "pm.test('perfil PROPRIETARIO repassado', () => pm.expect(pm.response.json().perfil).to.eql('PROPRIETARIO'));"
+      ] } }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenMaria}}" }],
+        "url": "{{baseUrl}}/proprietario/notificacoes/ping"
+      }
+    },
+    {
+      "name": "9. Ping contestacao-service (200)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ] } }],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenMaria}}" }],
+        "url": "{{baseUrl}}/contestacoes/ping"
+      }
+    },
+    {
+      "name": "10. Header X-User-Id forjado é ignorado (200, usuarioId real)",
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('não aceita o id forjado', () => pm.expect(pm.response.json().usuarioId).to.not.eql('999'));"
+      ] } }],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{tokenMaria}}" },
+          { "key": "X-User-Id", "value": "999" }
+        ],
+        "url": "{{baseUrl}}/proprietario/notificacoes/ping"
+      }
+    }
+  ]
+}

@@ -4,11 +4,11 @@ rootProject.name = 'multaja'
 include ':api'
 include ':util'
 
-// Infraestrutura Spring Cloud
+// Infraestrutura Spring Cloud (Pessoa 1)
 include ':spring-cloud:eureka-server'
 include ':spring-cloud:gateway'
 
-// Microsserviços
-include ':microservices:usuarios-service'
-include ':microservices:notificacao-service'
-include ':microservices:contestacao-service'
+// Microsserviços (um por pessoa)
+include ':microservices:usuarios-service'     // Pessoa 1
+include ':microservices:notificacao-service'  // Pessoa 2
+include ':microservices:contestacao-service'  // Pessoa 3

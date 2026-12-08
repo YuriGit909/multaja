@@ -1,3 +1,10 @@
+# Sobe o ecossistema inteiro: 5 aplicações Spring + 3 bancos PostgreSQL.
+# Antes: ./gradlew build   (gera os JARs que os Dockerfiles copiam)
+# Depois: docker compose up --build
+#
+# Só o Gateway (8080) e o painel do Eureka (8761) ficam acessíveis de fora.
+# Os serviços e bancos só se enxergam dentro da rede do Compose, pelo nome.
+
 x-jwt: &jwt
   JWT_SECRET: ${JWT_SECRET:-troque-esta-chave-secreta-com-pelo-menos-32-caracteres}
 
@@ -6,7 +13,7 @@ x-eureka: &eureka
 
 services:
 
-  # Infraestrutura
+  # ---------- Infraestrutura (Pessoa 1) ----------
   eureka-server:
     build: ./spring-cloud/eureka-server
     ports:
@@ -21,7 +28,7 @@ services:
     depends_on:
       - eureka-server
 
-  # usuarios-service
+  # ---------- usuarios-service (Pessoa 1) ----------
   usuarios-db:
     image: postgres:16
     environment:
@@ -47,7 +54,7 @@ services:
       eureka-server:
         condition: service_started
 
-  # notificacao-service
+  # ---------- notificacao-service (Pessoa 2) ----------
   notificacao-db:
     image: postgres:16
     environment:
@@ -73,7 +80,7 @@ services:
       eureka-server:
         condition: service_started
 
-  # contestacao-service
+  # ---------- contestacao-service (Pessoa 3) ----------
   contestacao-db:
     image: postgres:16
     environment:

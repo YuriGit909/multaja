@@ -18,7 +18,7 @@ subprojects {
         mavenCentral()
     }
 
-    // Compila para Java 17 (funciona com JDK 17 ou mais novo)
+    // Compila para Java 17 (funciona com JDK 17 ou mais novo instalado)
     tasks.withType(JavaCompile).configureEach {
         options.release = 17
         options.encoding = 'UTF-8'

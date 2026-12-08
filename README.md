@@ -122,5 +122,3 @@ Chamados direto entre serviços, sem passar pelo Gateway:
 
 - `GET /unidades/{id}` --> `UnidadeDTO(id, identificacao, proprietarioId)`
 - `GET /usuarios/{id}/unidades` --> lista de `UnidadeDTO` do proprietário
-
-O notificacao-service já tem o cliente pronto: `client/UsuariosClient.java`.

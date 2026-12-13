@@ -1,0 +1,1326 @@
+{
+  "info": {
+    "name": "MultaJá",
+    "description": "Testes da infraestrutura (Pessoa 1), do notificacao-service (Pessoa 2, do 11 ao 24) e do contestacao-service (Pessoa 3, do 25 ao 40). Rode na ordem: os logins salvam os tokens, o 12 salva o id da notificação e o 29 salva o id da contestação nas variáveis da coleção.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenMaria",
+      "value": ""
+    },
+    {
+      "key": "tokenJoao",
+      "value": ""
+    },
+    {
+      "key": "notificacaoId",
+      "value": ""
+    },
+    {
+      "key": "notificacaoJoaoId",
+      "value": ""
+    },
+    {
+      "key": "contestacaoId",
+      "value": ""
+    },
+    {
+      "key": "notificacao2Id",
+      "value": ""
+    },
+    {
+      "key": "contestacao2Id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Login admin (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('tokenAdmin', pm.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@multaja.com\",\n  \"senha\": \"admin123\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "2. Login proprietária Maria (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('tokenMaria', pm.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"maria@multaja.com\",\n  \"senha\": \"maria123\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "3. Login com senha errada (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@multaja.com\",\n  \"senha\": \"errada\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "4. Listar unidades como admin (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('3 unidades do seed', () => pm.expect(pm.response.json().length).to.eql(3));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/unidades"
+      }
+    },
+    {
+      "name": "5. Listar unidades como proprietária (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenMaria}}"
+          }
+        ],
+        "url": "{{baseUrl}}/unidades"
+      }
+    },
+    {
+      "name": "6. Sem token (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/unidades"
+      }
+    },
+    {
+      "name": "7. Listar notificações como admin (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('devolve uma lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/notificacoes"
+      }
+    },
+    {
+      "name": "8. Minhas notificações como proprietária (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('devolve uma lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenMaria}}"
+          }
+        ],
+        "url": "{{baseUrl}}/proprietario/notificacoes"
+      }
+    },
+    {
+      "name": "9. Listar contestações como admin (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('devolve uma lista', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/contestacoes"
+      }
+    },
+    {
+      "name": "10. Header X-User-Id forjado é ignorado (200, só as notificações da Maria)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('nenhuma notificação de outro dono', () => pm.response.json().forEach(n => pm.expect(n.proprietarioId).to.eql(2)));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenMaria}}"
+          },
+          {
+            "key": "X-User-Id",
+            "value": "999"
+          }
+        ],
+        "url": "{{baseUrl}}/proprietario/notificacoes"
+      }
+    },
+    {
+      "name": "11. Login proprietário João (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('tokenJoao', pm.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"joao@multaja.com\",\n  \"senha\": \"joao123\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "12. RF-A02 Registrar notificação de BARULHO para Bloco A - 101 (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 201', () => pm.response.to.have.status(201));",
+              "const n = pm.response.json();",
+              "pm.collectionVariables.set('notificacaoId', n.id);",
+              "pm.test('dono veio do usuarios-service (Maria)', () => pm.expect(n.proprietarioId).to.eql(2));",
+              "pm.test('nasce PENDENTE e contestável', () => { pm.expect(n.status).to.eql('PENDENTE'); pm.expect(n.podeSerContestada).to.be.true; });",
+              "pm.test('guarda o tipo de infração', () => pm.expect(n.tipo).to.eql('BARULHO'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"unidadeId\": 1,\n  \"tipo\": \"BARULHO\",\n  \"descricao\": \"Som alto na madrugada de sábado, registrado pela portaria.\",\n  \"dataOcorrencia\": \"2026-12-01\"\n}"
+        },
+        "url": "{{baseUrl}}/notificacoes"
+      }
+    },
+    {
+      "name": "13. RF-A02 Registrar notificação de LIXO para Bloco B - 201 (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 201', () => pm.response.to.have.status(201));",
+              "const n = pm.response.json();",
+              "pm.collectionVariables.set('notificacaoJoaoId', n.id);",
+              "pm.test('dono é o João', () => pm.expect(n.proprietarioId).to.eql(3));",
+              "pm.test('não tem campos fora da especificação', () => { pm.expect(n).to.not.have.property('valor'); pm.expect(n).to.not.have.property('motivo'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"unidadeId\": 3,\n  \"tipo\": \"LIXO\",\n  \"descricao\": \"Sacos de lixo deixados no corredor às 15h.\",\n  \"dataOcorrencia\": \"2026-12-02\"\n}"
+        },
+        "url": "{{baseUrl}}/notificacoes"
+      }
+    },
+    {
+      "name": "14. Tipo de infração inválido (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 400', () => pm.response.to.have.status(400));",
+              "pm.test('formato de erro do grupo', () => pm.expect(pm.response.json()).to.have.property('erro'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"unidadeId\": 1,\n  \"tipo\": \"MULTA\",\n  \"descricao\": \"Tipo que não existe.\",\n  \"dataOcorrencia\": \"2026-12-01\"\n}"
+        },
+        "url": "{{baseUrl}}/notificacoes"
+      }
+    },
+    {
+      "name": "15. Unidade que não existe (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"unidadeId\": 999,\n  \"tipo\": \"OUTROS\",\n  \"descricao\": \"Unidade inexistente.\",\n  \"dataOcorrencia\": \"2026-12-01\"\n}"
+        },
+        "url": "{{baseUrl}}/notificacoes"
+      }
+    },
+    {
+      "name": "16. Proprietária tentando registrar (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenMaria}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"unidadeId\": 1,\n  \"tipo\": \"OUTROS\",\n  \"descricao\": \"Não pode.\",\n  \"dataOcorrencia\": \"2026-12-01\"\n}"
+        },
+        "url": "{{baseUrl}}/notificacoes"
+      }
+    },
+    {
+      "name": "17. RF-A03 Listar com filtros status e tipo (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('só PENDENTE e BARULHO', () => pm.response.json().forEach(n => { pm.expect(n.status).to.eql('PENDENTE'); pm.expect(n.tipo).to.eql('BARULHO'); }));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/notificacoes?status=PENDENTE&tipo=BARULHO"
+      }
+    },
+    {
+      "name": "18. RF-A04 Detalhar como admin (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('é a notificação pedida', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('notificacaoId'))));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/notificacoes/{{notificacaoId}}"
+      }
+    },
+    {
+      "name": "19. Detalhar notificação que não existe (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/notificacoes/999999"
+      }
+    },
+    {
+      "name": "20. RF-P02 Minhas notificações (Maria) (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "const lista = pm.response.json();",
+              "pm.test('só as da Maria', () => lista.forEach(n => pm.expect(n.proprietarioId).to.eql(2)));",
+              "pm.test('inclui a multa do 12', () => pm.expect(lista.map(n => n.id)).to.include(Number(pm.collectionVariables.get('notificacaoId'))));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenMaria}}"
+          }
+        ],
+        "url": "{{baseUrl}}/proprietario/notificacoes"
+      }
+    },
+    {
+      "name": "21. Detalhe de uma notificação minha (Maria) (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenMaria}}"
+          }
+        ],
+        "url": "{{baseUrl}}/proprietario/notificacoes/{{notificacaoId}}"
+      }
+    },
+    {
+      "name": "22. Detalhe de notificação de outra unidade (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenMaria}}"
+          }
+        ],
+        "url": "{{baseUrl}}/proprietario/notificacoes/{{notificacaoJoaoId}}"
+      }
+    },
+    {
+      "name": "23. Header forjado com dados no banco (200, nada do João)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('não vê a advertência do João', () => pm.expect(pm.response.json().map(n => n.id)).to.not.include(Number(pm.collectionVariables.get('notificacaoJoaoId'))));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenMaria}}"
+          },
+          {
+            "key": "X-User-Id",
+            "value": "3"
+          }
+        ],
+        "url": "{{baseUrl}}/proprietario/notificacoes"
+      }
+    },
+    {
+      "name": "24. Endpoint interno não passa pelo Gateway (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/internal/notificacoes/{{notificacaoId}}"
+      }
+    },
+    {
+      "name": "25. RF-P03 João tentando contestar notificação da Maria (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenJoao}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"notificacaoId\": {{notificacaoId}},\n  \"texto\": \"Não fui eu\"\n}"
+        },
+        "url": "{{baseUrl}}/contestacoes"
+      }
+    },
+    {
+      "name": "26. Contestar sem texto (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenMaria}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"notificacaoId\": {{notificacaoId}},\n  \"texto\": \"\"\n}"
+        },
+        "url": "{{baseUrl}}/contestacoes"
+      }
+    },
+    {
+      "name": "27. Admin tentando contestar (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"notificacaoId\": {{notificacaoId}},\n  \"texto\": \"Teste\"\n}"
+        },
+        "url": "{{baseUrl}}/contestacoes"
+      }
+    },
+    {
+      "name": "28. Contestar notificação que não existe (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenMaria}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"notificacaoId\": 999999,\n  \"texto\": \"Teste\"\n}"
+        },
+        "url": "{{baseUrl}}/contestacoes"
+      }
+    },
+    {
+      "name": "29. RF-P03 Maria contesta a notificação (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 201', () => pm.response.to.have.status(201));",
+              "const c = pm.response.json();",
+              "pm.collectionVariables.set('contestacaoId', c.id);",
+              "pm.test('nasce AGUARDANDO_ANALISE', () => pm.expect(c.status).to.eql('AGUARDANDO_ANALISE'));",
+              "pm.test('dona é a Maria (veio do token, não do corpo)', () => pm.expect(c.proprietarioId).to.eql(2));",
+              "pm.test('guarda o texto do proprietário', () => pm.expect(c.texto).to.include('viajando'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenMaria}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"notificacaoId\": {{notificacaoId}},\n  \"texto\": \"No dia 01/12 eu estava viajando, segue a passagem em anexo.\"\n}"
+        },
+        "url": "{{baseUrl}}/contestacoes"
+      }
+    },
+    {
+      "name": "30. Notificação passou a CONTESTADA via Feign (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "const n = pm.response.json();",
+              "pm.test('status CONTESTADA', () => pm.expect(n.status).to.eql('CONTESTADA'));",
+              "pm.test('não pode mais ser contestada', () => pm.expect(n.podeSerContestada).to.be.false);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenMaria}}"
+          }
+        ],
+        "url": "{{baseUrl}}/proprietario/notificacoes/{{notificacaoId}}"
+      }
+    },
+    {
+      "name": "31. Contestar a mesma notificação de novo (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenMaria}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"notificacaoId\": {{notificacaoId}},\n  \"texto\": \"Segunda vez\"\n}"
+        },
+        "url": "{{baseUrl}}/contestacoes"
+      }
+    },
+    {
+      "name": "32. RF-P04 Minhas contestações (Maria) (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "const id = pm.collectionVariables.get('contestacaoId');",
+              "pm.test('a contestação nova está na lista', () => pm.expect(pm.response.json().map(c => String(c.id))).to.include(String(id)));",
+              "pm.test('só contestações da Maria', () => pm.response.json().forEach(c => pm.expect(c.proprietarioId).to.eql(2)));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenMaria}}"
+          }
+        ],
+        "url": "{{baseUrl}}/proprietario/contestacoes"
+      }
+    },
+    {
+      "name": "33. João não vê a contestação da Maria (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenJoao}}"
+          }
+        ],
+        "url": "{{baseUrl}}/proprietario/contestacoes/{{contestacaoId}}"
+      }
+    },
+    {
+      "name": "34. Admin busca a contestação da notificação (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('uma contestação', () => pm.expect(pm.response.json().length).to.eql(1));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/contestacoes?notificacaoId={{notificacaoId}}"
+      }
+    },
+    {
+      "name": "35. Maria tentando responder (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenMaria}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decisao\": \"ACEITA\",\n  \"justificativa\": \"Aceito a minha própria contestação\"\n}"
+        },
+        "url": "{{baseUrl}}/contestacoes/{{contestacaoId}}/resposta"
+      }
+    },
+    {
+      "name": "36. Resposta com decisão inválida (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decisao\": \"AGUARDANDO_ANALISE\",\n  \"justificativa\": \"?\"\n}"
+        },
+        "url": "{{baseUrl}}/contestacoes/{{contestacaoId}}/resposta"
+      }
+    },
+    {
+      "name": "37. RF-A05 Admin rejeita a contestação (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "const c = pm.response.json();",
+              "pm.test('REJEITADA com justificativa e data', () => { pm.expect(c.status).to.eql('REJEITADA'); pm.expect(c.justificativa).to.be.a('string'); pm.expect(c.dataResposta).to.be.a('string'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decisao\": \"REJEITADA\",\n  \"justificativa\": \"As câmeras da portaria registram o som alto na unidade às 23h.\"\n}"
+        },
+        "url": "{{baseUrl}}/contestacoes/{{contestacaoId}}/resposta"
+      }
+    },
+    {
+      "name": "38. Notificação passou a ENCERRADA via Feign (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('status ENCERRADA', () => pm.expect(pm.response.json().status).to.eql('ENCERRADA'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/notificacoes/{{notificacaoId}}"
+      }
+    },
+    {
+      "name": "39. Responder de novo (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decisao\": \"ACEITA\",\n  \"justificativa\": \"Mudei de ideia\"\n}"
+        },
+        "url": "{{baseUrl}}/contestacoes/{{contestacaoId}}/resposta"
+      }
+    },
+    {
+      "name": "40. RF-P04 Maria vê o resultado (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "const c = pm.response.json();",
+              "pm.test('resultado REJEITADA com a justificativa do admin', () => { pm.expect(c.status).to.eql('REJEITADA'); pm.expect(c.justificativa).to.include('câmeras'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenMaria}}"
+          }
+        ],
+        "url": "{{baseUrl}}/proprietario/contestacoes/{{contestacaoId}}"
+      }
+    },
+    {
+      "name": "41. Registrar outra notificação para a Maria (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('notificacao2Id', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"unidadeId\": 2,\n  \"tipo\": \"ANIMAIS\",\n  \"descricao\": \"Cachorro solto no hall, sem guia.\",\n  \"dataOcorrencia\": \"2026-12-03\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/notificacoes"
+      }
+    },
+    {
+      "name": "42. Maria contesta a segunda notificação (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('contestacao2Id', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenMaria}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"notificacaoId\": {{notificacao2Id}},\n  \"texto\": \"O cachorro não é meu, é do vizinho.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/contestacoes"
+      }
+    },
+    {
+      "name": "43. Rejeitar sem justificativa (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 400', () => pm.response.to.have.status(400));",
+              "pm.test('pede a justificativa', () => pm.expect(pm.response.json().erro).to.include('justificativa'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decisao\": \"REJEITADA\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/contestacoes/{{contestacao2Id}}/resposta"
+      }
+    },
+    {
+      "name": "44. RF-A05 Admin aceita sem justificativa (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('contestação ACEITA', () => pm.expect(pm.response.json().status).to.eql('ACEITA'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decisao\": \"ACEITA\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/contestacoes/{{contestacao2Id}}/resposta"
+      }
+    },
+    {
+      "name": "45. Notificação aceita também passou a ENCERRADA (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.test('ENCERRADA', () => pm.expect(pm.response.json().status).to.eql('ENCERRADA'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenAdmin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/notificacoes/{{notificacao2Id}}"
+      }
+    }
+  ]
+}
